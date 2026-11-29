@@ -1070,11 +1070,12 @@ paths:
                   criteria:
                     type: object
                     nullable: true
-                    description: A smart portfolio's criteria (null for a normal portfolio). A bill matches if it matches all that are set.
+                    description: A smart portfolio's criteria (null for a normal portfolio). A bill matches if it matches all that are set, and has every tag.
                     properties:
-                      tag:
-                        type: string
-                        nullable: true
+                      tags:
+                        type: array
+                        items:
+                          type: string
                       patron:
                         type: object
                         nullable: true

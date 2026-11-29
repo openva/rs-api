@@ -310,7 +310,10 @@ check "/photosynthesis/pwtp1.json" ".criteria" 'null'
 check "/photosynthesis/pwtp1.json" ".owner" '"Test Organization"'
 check "/photosynthesis/pwtp1.json" "any(.bills[]; .number == \"hb2049\")" 'true'
 check "/photosynthesis/pwts1.json" ".type" '"smart"'
-check "/photosynthesis/pwts1.json" ".criteria.tag" '"education"'
+# Until richmondsunlight.com's deploy branch has several tags, the API gives .criteria.tag (a string).
+check "/photosynthesis/pwts1.json" ".criteria.tags // [.criteria.tag]" '[
+  "education"
+]'
 check "/photosynthesis/pwts1.json" ".criteria.patron" 'null'
 check "/photosynthesis/pwts1.json" ".criteria.description" '"Bills tagged education"'
 check "/photosynthesis/pwts1.json" "any(.bills[]; .number == \"hb41\")" 'true'
