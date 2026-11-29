@@ -26,7 +26,7 @@ jobs:
       - run: >-
           sudo apt-get update &&
           sudo apt-get install -y zip curl
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
       - run: sudo apt-get update -qq
       - run: >-
           curl -L https://github.com/openva/richmondsunlight.com/archive/refs/heads/deploy.zip -o deploy.zip
@@ -43,7 +43,7 @@ jobs:
       # reach the server. But not .git, which holds the checkout's GitHub token, and isn't deployed.
       - run: rm -rf .git
       - name: Save the (secret-free) code for the deploy step
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: codebase
           path: .
@@ -54,7 +54,7 @@ jobs:
     needs: build # Don't deploy unless the build succeeds
     steps:
     - name: Get the built code
-      uses: actions/download-artifact@v4
+      uses: actions/download-artifact@v8
       with:
         name: codebase
     - name: Populate settings with secrets
@@ -70,7 +70,7 @@ jobs:
         API_URL: ${{ secrets.API_URL }}
       run: bash deploy/config_variables.sh
     - name: Configure AWS credentials
-      uses: aws-actions/configure-aws-credentials@v3
+      uses: aws-actions/configure-aws-credentials@v6
       with:
         aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY }}
         aws-secret-access-key: ${{ secrets.AWS_SECRET_KEY }}
