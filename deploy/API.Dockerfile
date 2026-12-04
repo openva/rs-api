@@ -1,5 +1,5 @@
-# PHP 8.4, like the web image and CI. (A floating "8" tag picked up PHP 8.6, whose image
-# has no pecl.)
+# PHP 8.4, like the web image and CI. (A floating "8" tag picked up PHP 8.6, which memcached
+# 3.4.0 doesn't compile on.)
 FROM php:8.4-apache
 
 RUN docker-php-ext-install mysqli pdo pdo_mysql && a2enmod rewrite && a2enmod expires && a2enmod headers
@@ -8,10 +8,11 @@ RUN printf '<Directory /var/www/html>\n\tAllowOverride All\n</Directory>\n' >> /
 
 RUN apt-get update && apt-get install -y git zip unzip zlib1g-dev libmemcached-dev libssl-dev
 
-RUN apt-get update && apt-get install -y git zip zlib1g-dev libmemcached-dev libssl-dev
+# Install PIE, which builds and enables PHP extensions. (It replaces PECL, which PHP 8.6's image omits.)
+COPY --from=ghcr.io/php/pie:1-bin /pie /usr/local/bin/pie
 
 # Install PHP memcached extension
-RUN pecl install memcached && docker-php-ext-enable memcached
+RUN pie install php-memcached/php-memcached:^3.4
 
 RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
 
