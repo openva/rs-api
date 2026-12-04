@@ -39,7 +39,7 @@ services:
     networks:
       - rs_network
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-ppassword"]
+      test: ["CMD", "mariadb-admin", "ping", "-h", "localhost", "-u", "root", "-ppassword"]
       start_period: 30s
       interval: 15s
       timeout: 5s
