@@ -24,7 +24,8 @@ $year = filter_input(INPUT_GET, 'year', FILTER_VALIDATE_REGEXP, [
     'options' => ['regexp' => '/^\d{4}$/']
 ]);
 $lis_id = filter_input(INPUT_GET, 'lis_id', FILTER_VALIDATE_REGEXP, [
-    'options' => ['regexp' => '/^\d{1,6}$/']
+    // Like "291422", "2510003", "SV125", or "S01V1442".
+    'options' => ['regexp' => '/^[A-Za-z0-9]{1,12}$/']
 ]);
 if ($year === false || $lis_id === false || $year === null || $lis_id === null) {
     api_json_error(400, 'Invalid vote', 'Parameters year and lis_id must be provided.');
