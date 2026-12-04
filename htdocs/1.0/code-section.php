@@ -37,14 +37,13 @@ $section_safe = mysqli_real_escape_string($db, $section);
 # Select the bill data from the database.
 // Use proper bill number sorting
 $sql = 'SELECT sessions.year, bills.number, bills.catch_line, bills.summary, bills.outcome,
-		bills.full_text AS text, representatives.name_formatted AS legislator
+		bills.full_text AS text, terms.name_formatted AS legislator
 		FROM bills
 		LEFT JOIN bills_section_numbers
 			ON bills.id = bills_section_numbers.bill_id
 		LEFT JOIN sessions
-			ON bills.session_id = sessions.id
-		LEFT JOIN representatives
-			ON bills.chief_patron_id = representatives.id
+			ON bills.session_id = sessions.id'
+        . Legislator::termJoin('bills.chief_patron_id', 'bills.date_introduced', 'bills.chamber') . '
 		WHERE bills_section_numbers.section_number =  "' . $section_safe . '"
 		ORDER BY year ASC, bills.number ASC';
 $result = mysqli_query($db, $sql);

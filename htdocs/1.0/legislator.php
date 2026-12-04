@@ -37,20 +37,20 @@ if ($shortname === false) {
 $shortname_safe = mysqli_real_escape_string($db, $shortname);
 
 # Select general legislator data from the database.
-$sql = 'SELECT representatives.id, representatives.shortname, representatives.name,
-		representatives.name_formatted, representatives.place, representatives.chamber,
-		representatives.sex, representatives.birthday, representatives.party,
-		representatives.url, representatives.email, representatives.address_district,
-		representatives.address_richmond, representatives.phone_district,
-		representatives.phone_richmond, representatives.date_started, representatives.date_ended,
-		representatives.partisanship, representatives.latitude AS longitude,
-		representatives.longitude AS latitude, representatives.sbe_id,
-		representatives.lis_shortname AS lis_id, districts.number AS district,
+# Their current term, or else their latest.
+$sql = 'SELECT people.id, people.shortname, people.name,
+		terms.name_formatted, terms.place, terms.chamber,
+		people.sex, people.birthday, terms.party,
+		terms.url, terms.email, terms.address_district,
+		terms.address_richmond, terms.phone_district,
+		terms.phone_richmond, terms.date_started, terms.date_ended,
+		terms.partisanship, terms.sbe_id,
+		terms.lis_shortname AS lis_id, districts.number AS district,
 		districts.description AS district_description
-		FROM representatives
+		FROM people' . Legislator::termJoin('people.id', 'CURDATE()') . '
 		LEFT JOIN districts
-			ON representatives.district_id=districts.id
-		WHERE shortname = "' . $shortname_safe . '"';
+			ON terms.district_id=districts.id
+		WHERE people.shortname = "' . $shortname_safe . '" AND terms.id IS NOT NULL';
 $result = mysqli_query($db, $sql);
 if ($result === false || mysqli_num_rows($result) === 0) {
     json_error('Richmond Sunlight has no record of legislator ' . $shortname . '.');

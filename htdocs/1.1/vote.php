@@ -85,17 +85,27 @@ $vote['chamber'] = strtolower($vote['chamber']);
 
 // Get detailed information about who voted how.
 $detail_stmt = $db->prepare(
-    'SELECT representatives.name, representatives.shortname, representatives_votes.vote, representatives.party,
-        representatives.chamber, representatives.address_district AS address,
-        DATE_FORMAT(representatives.date_started, "%Y") AS started,
+    // Each legislator as of the vote (or the start of its session, if its date isn't known).
+    'SELECT people.name, people.shortname, representatives_votes.vote, terms.party,
+        terms.chamber, terms.address_district AS address,
+        DATE_FORMAT(terms.date_started, "%Y") AS started,
         districts.number AS district
      FROM representatives_votes
-     LEFT JOIN representatives
-        ON representatives_votes.representative_id = representatives.id
+     INNER JOIN votes
+        ON representatives_votes.vote_id = votes.id
+     INNER JOIN sessions
+        ON votes.session_id = sessions.id
+     LEFT JOIN people
+        ON representatives_votes.representative_id = people.id'
+    . Legislator::termJoin(
+        'representatives_votes.representative_id',
+        'COALESCE(votes.date, sessions.date_started)',
+        'votes.chamber'
+    ) . '
      LEFT JOIN districts
-        ON representatives.district_id = districts.id
+        ON terms.district_id = districts.id
      WHERE representatives_votes.vote_id = ?
-     ORDER BY vote ASC, name ASC'
+     ORDER BY vote ASC, people.name COLLATE utf16_unicode_ci ASC'
 );
 if ($detail_stmt === false) {
     api_json_error(500, 'Database error');
@@ -110,8 +120,9 @@ $legislators = [];
 if ($detail_result !== false) {
     while ($legislator = $detail_result->fetch_assoc()) {
         $legislator = array_map('api_stripslashes', $legislator);
-        $legislator['chamber'] = strtolower($legislator['chamber']);
-        $legislator['party'] = strtoupper($legislator['party']);
+        // (A vote by somebody who isn't in people has none of their details.)
+        $legislator['chamber'] = strtolower((string) $legislator['chamber']);
+        $legislator['party'] = strtoupper((string) $legislator['party']);
         $legislator['district'] = (string) $legislator['district'];
         $legislators[] = $legislator;
     }

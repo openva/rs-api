@@ -19,21 +19,22 @@ if ($year === false) {
     api_json_error(400, 'Invalid year', 'Parameter year must be a 4-digit year if provided.');
 }
 
-$sql = 'SELECT representatives.id, representatives.shortname, representatives.name,
-		representatives.name_formatted, representatives.place, representatives.chamber,
-		representatives.party, representatives.date_started, representatives.date_ended,
+// Each legislator's term: the one they were serving on January 1 of that year, if a year is given
+// (and only those who were serving then), or else their current term, or their latest.
+$date = $year === null ? 'CURDATE()' : '"' . $year . '-01-01"';
+$sql = 'SELECT people.id, people.shortname, people.name,
+		terms.name_formatted, terms.place, terms.chamber,
+		terms.party, terms.date_started, terms.date_ended,
 		districts.number AS district
-		FROM representatives
+		FROM people' . Legislator::termJoin('people.id', $date) . '
 		LEFT JOIN districts
-			ON representatives.district_id=districts.id ';
+			ON terms.district_id=districts.id
+		WHERE terms.id IS NOT NULL ';
 if ($year !== null) {
-    $sql .= 'WHERE representatives.date_started <= "' . $year . '-01-01"
-        AND (
-            representatives.date_ended >= "' . $year . '-01-01"
-            OR representatives.date_ended IS NULL
-        ) ';
+    $sql .= 'AND terms.date_started <= ' . $date . '
+        AND (terms.date_ended >= ' . $date . ' OR terms.date_ended IS NULL) ';
 }
-$sql .= 'ORDER BY representatives.name ASC';
+$sql .= 'ORDER BY people.name COLLATE utf16_unicode_ci ASC';
 
 $result = mysqli_query($db, $sql);
 if ($result !== false && mysqli_num_rows($result) > 0) {

@@ -48,12 +48,11 @@ $year_safe = (int) $year;
 # Select the bill data from the database.
 $sql = 'SELECT bills.id, bills.number, bills.current_chamber, bills.status, bills.date_introduced,
 		bills.outcome, bills.catch_line AS title, bills.summary, bills.full_text AS text,
-		representatives.shortname, representatives.name_formatted AS name
+		people.shortname, terms.name_formatted AS name
 		FROM bills
-		LEFT JOIN representatives
-			ON bills.chief_patron_id=representatives.id
-		LEFT JOIN districts
-			ON representatives.district_id=districts.id
+		LEFT JOIN people
+			ON bills.chief_patron_id=people.id'
+        . Legislator::termJoin('bills.chief_patron_id', 'bills.date_introduced', 'bills.chamber') . '
 		LEFT JOIN sessions
 			ON bills.session_id=sessions.id
 		WHERE bills.number = "' . $bill_safe . '" AND sessions.year=' . $year_safe;

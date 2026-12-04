@@ -67,6 +67,14 @@ check "/bills/2025.json" "any(.[]; .number == \"sb839\")" 'true'
 check "/bills/2025.json" "any(.[]; .number == \"hb1591\")" 'true'
 check "/bills/2025.json" "all(.[]; .number | test(\"^[a-z]+[0-9]+$\"))" 'true'
 check "/bills/2025.json" "all(.[]; .chamber | test(\"^(house|senate)$\"))" 'true'
+# Each patron as of their bill: Kannan Srinivasan, a delegate who became a senator in 2025.
+check "/bills/2025.json" ".[] | select(.number == \"hb900\") | .patron.name" '"Del. Kannan Srinivasan (D-Loudoun)"'
+check "/bills/2025.json" ".[] | select(.number == \"sb1350\") | .patron.name" '"Sen. Kannan Srinivasan (D-Loudoun)"'
+
+# Vote endpoint tests. LIS's vote IDs can have letters in them.
+check "/vote/2025/S01V1442.json" ".chamber" '"senate"'
+check "/vote/2025/S01V1442.json" ".legislators | length" '15'
+check "/vote/2025/S01V1442.json" ".legislators[] | select(.shortname == \"tffrench\") | .district" '"1"'
 
 # Legislators list endpoint tests
 check "/legislators.json?year=2025" "type" '"array"'
@@ -78,6 +86,9 @@ check "/legislators.json?year=2025" ".[0] | has(\"party\")" 'true'
 check "/legislators.json?year=2025" ".[0] | has(\"site_url\")" 'true'
 check "/legislators.json?year=2025" "any(.[]; .id == \"rcdeeds\")" 'true'
 check "/legislators.json?year=2025" "all(.[]; .district | type == \"string\")" 'true'
+# As of that year: Elizabeth Guzman served until January 10, 2024, and again from 2026.
+check "/legislators.json?year=2024" "any(.[]; .id == \"erguzman\")" 'true'
+check "/legislators.json?year=2025" "any(.[]; .id == \"erguzman\")" 'false'
 
 # Code section endpoint tests (bills citing a section)
 check "/bysection/22.1-277.json" "type" '"array"'

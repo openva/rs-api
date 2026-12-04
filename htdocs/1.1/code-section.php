@@ -27,14 +27,13 @@ if ($section === false || $section === null) {
 }
 $stmt = $db->prepare(
     'SELECT sessions.year, bills.number, bills.catch_line, bills.summary, bills.outcome,
-        bills.chamber, representatives.name_formatted AS legislator
+        bills.chamber, terms.name_formatted AS legislator
         FROM bills
         LEFT JOIN bills_section_numbers
             ON bills.id = bills_section_numbers.bill_id
         LEFT JOIN sessions
-            ON bills.session_id = sessions.id
-        LEFT JOIN representatives
-            ON bills.chief_patron_id = representatives.id
+            ON bills.session_id = sessions.id'
+        . Legislator::termJoin('bills.chief_patron_id', 'bills.date_introduced', 'bills.chamber') . '
         WHERE bills_section_numbers.section_number = ?
         ORDER BY sessions.year ASC,
         bills.chamber DESC,
