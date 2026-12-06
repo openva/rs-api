@@ -232,6 +232,14 @@ check "/day/2026-01-26.json" ".site_activity | [.comments[0].bill.number, .polls
   3
 ]'
 check "/day/latest.json" ".coming_up.meetings[0].label" '"Joint Subcommittee on Day Page Fixtures"'
+check "/day/latest.json" ".coming_up.url | startswith(\"https://www.richmondsunlight.com/day/\")" 'true'
+check "/day/latest.json" ".upcoming" 'false'
+# A day yet to happen: what's scheduled for it (the fixtures schedule a meeting on January 14, 2099).
+check "/day/2099-01-14.json" ".upcoming" 'true'
+check "/day/2099-01-14.json" "[.meetings[].label] | index(\"Joint Subcommittee on Day Page Fixtures\") != null" 'true'
+check "/day/next.json" ".url | startswith(\"https://www.richmondsunlight.com/day/\")" 'true'
+check "/days.json?year=2099" "[.[] | select(.date == \"2099-01-14\")][0].upcoming" 'true'
+check "/days.json?year=2026" "[.[] | select(.date == \"2026-01-26\")][0].upcoming" 'false'
 check "/days.json?year=2026" "[.[] | select(.date == \"2026-01-26\")][0].floor | join(\",\")" '"house,senate"'
 check "/days.json?year=2026" "any(.[]; .date == \"2026-01-25\")" 'false'
 check "/video/fcmn.json" ".media.mp4" 'null'
@@ -343,8 +351,8 @@ check_status "/videos.json?committee=appropriations" 400
 check_status "/videos.json?date=2026-02-30" 400
 check_status "/videos.json?chamber=assembly" 400
 
-# Days: a day with nothing recorded, one that hasn't happened, one that doesn't exist, and a
-# missing year
+# Days: a day with nothing recorded, one yet to happen with nothing scheduled, one that doesn't
+# exist, and a missing year
 check_404 "/day/2026-01-25.json"
 check_404 "/day/2098-01-05.json"
 check_404 "/day/2026-02-30.json"

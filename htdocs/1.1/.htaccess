@@ -15,7 +15,7 @@ RewriteRule ^video/([0-9]+).json$ video.php?id=$1 [QSA]
 RewriteRule ^video/([b-df-hjkmnp-tv-xz2-9]{4}).json$ video-slug.php?slug=$1 [QSA]
 RewriteRule ^video/([b-df-hjkmnp-tv-xz2-9]{4}).vtt$ video-captions.php?slug=$1 [QSA]
 RewriteRule ^videos.json$ videos.php [QSA]
-RewriteRule ^day/([0-9]{4}-[0-9]{2}-[0-9]{2}|latest).json$ day.php?date=$1 [QSA]
+RewriteRule ^day/([0-9]{4}-[0-9]{2}-[0-9]{2}|latest|next).json$ day.php?date=$1 [QSA]
 RewriteRule ^days.json$ days.php [QSA]
 
 ErrorDocument 404 default

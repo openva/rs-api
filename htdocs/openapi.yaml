@@ -745,7 +745,8 @@ paths:
       summary: List a year's days
       description: >
         Returns every day in a year that has anything recorded (video, minutes, a meeting, or a vote
-        or other decision on a bill), oldest first, with how much happened on each.
+        or other decision on a bill), or, for a day yet to happen, anything scheduled (a meeting or a
+        docket), oldest first, with how much happened on each.
       parameters:
         - name: year
           in: query
@@ -769,6 +770,9 @@ paths:
                     url:
                       type: string
                       format: uri
+                    upcoming:
+                      type: boolean
+                      description: Whether the day is yet to happen
                     floor:
                       type: array
                       description: The chambers that met in floor sessions
@@ -800,8 +804,9 @@ paths:
         bills, and the rest of its docket). It also returns the day's highlights (the bills most
         likely to interest a reader, chosen automatically, each with the reasons it was chosen), news
         stories about the day's bills, and what people did with them on Richmond Sunlight. On the
-        most recent day, it also returns the next day with anything scheduled. Outside of a session,
-        a day has only meetings, and no highlights. A day's record fills in over a day or two, and its
+        most recent day, it also returns the next day with anything scheduled. A day yet to happen
+        has only what's scheduled for it: each chamber's floor session, and each meeting and its
+        docket. Outside of a session, a day has only meetings, and no highlights. A day's record fills in over a day or two, and its
         highlights can change for two weeks.
       parameters:
         - name: date
@@ -809,7 +814,9 @@ paths:
           required: true
           schema:
             type: string
-          description: The date (YYYY-MM-DD), or "latest" for the most recent day
+          description: >
+            The date (YYYY-MM-DD), "latest" for the most recent day, or "next" for the next day with
+            anything scheduled (today, or, after 4 PM Eastern, from tomorrow on)
       responses:
         '200':
           description: Day found
@@ -824,6 +831,9 @@ paths:
                   url:
                     type: string
                     format: uri
+                  upcoming:
+                    type: boolean
+                    description: Whether the day is yet to happen
                   in_session:
                     type: boolean
                   previous:
@@ -845,6 +855,11 @@ paths:
                         floor:
                           type: boolean
                           description: Whether the chamber met in a floor session
+                        scheduled:
+                          type: boolean
+                          description: >
+                            Whether the chamber is scheduled to meet in a floor session (today or
+                            later) and hasn't yet
                         time:
                           type: string
                           nullable: true
@@ -950,9 +965,15 @@ paths:
                       date:
                         type: string
                         format: date
+                      url:
+                        type: string
+                        format: uri
+                        description: The day's page
                       schedule_url:
                         type: string
                         format: uri
+                        deprecated: true
+                        description: The same as url
                       floor:
                         type: object
                         description: Each chamber's floor session's time, by chamber
