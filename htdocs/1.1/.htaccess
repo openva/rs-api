@@ -35,8 +35,8 @@ Header set Cache-Control "max-age=0, public" "expr=%{REQUEST_STATUS} == 200"
 </If>
 
 # A bill from the current session can change, as can portfolios: one hour. (The current session's year
-# is taken to be this year.)
-<If "%{THE_REQUEST} =~ m#^[A-Z]+ /1\.1/bill/([0-9]{4})/# && %{TIME_YEAR} == $1">
+# is taken to be this year, or a later one: from November, bills are prefiled for next year's session.)
+<If "%{THE_REQUEST} =~ m#^[A-Z]+ /1\.1/bill/([0-9]{4})/# && $1 -ge %{TIME_YEAR}">
     Header set Cache-Control "max-age=3600, public" "expr=%{REQUEST_STATUS} == 200"
 </If>
 <If "%{THE_REQUEST} =~ m#^[A-Z]+ /1\.1/photosynthesis/#">
