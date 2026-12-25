@@ -28,41 +28,19 @@ if ($year === false || $bill === false || $year === null || $bill === null) {
     api_json_error(400, 'Invalid bill', 'Parameters year and bill must be provided.');
 }
 
-$bill2 = new Bill2();
-$bill2->id = $bill2->getid($year, $bill);
-if ($bill2->id === false) {
+// Everything but the bill's changes to the law comes from Bill2::record(), in the includes that are copied
+// from richmondsunlight.com, whose bill pages use it, too. So a field added there is published here.
+$record = Bill2::record($year, $bill);
+if ($record === null) {
     api_json_error(404, 'Bill not found', 'No bill found for ' . $bill . ' in ' . $year . '.');
 }
 
-// Get basic data about this bill.
-$bill = $bill2->info();
-$bill['number'] = mb_strtolower((string) $bill['number']);
-$bill['year'] = (string) $bill['year'];
-
 // Get a list of changes.
-$bill2->text = $bill['full_text'];
+$bill2 = new Bill2();
+$bill2->text = $record['full_text'];
 $changes = $bill2->list_changes();
 if ($changes !== false) {
-    $bill['changes'] = $changes;
+    $record['changes'] = $changes;
 }
 
-// Get a narrative of the bill's status history.
-$narrative = $bill2->statusNarrative();
-if ($narrative !== false) {
-    $bill['narrative'] = nl2p(htmlspecialchars($narrative, ENT_QUOTES, 'UTF-8'));
-}
-
-// Get all news articles about this bill.
-$news = $bill2->news();
-if ($news !== false) {
-    $bill['news'] = $news;
-}
-
-// Create a new video object.
-$video = new Video();
-
-// Get a list of videos for this bill.
-$video->bill_id = $bill['id'];
-$bill['video'] = $video->by_bill();
-
-api_json_success($bill);
+api_json_success($record);
