@@ -225,25 +225,37 @@ paths:
                   properties:
                     number:
                       type: string
+                      description: The bill's number, lowercase (e.g., hb1)
                     chamber:
                       type: string
                       enum: [house, senate]
                     date_introduced:
                       type: string
                       format: date
+                      nullable: true
                     status:
                       type: string
+                      nullable: true
                     outcome:
                       type: string
+                      nullable: true
+                      enum: [passed, failed, null]
+                      description: Null until the bill passes or fails
                     title:
                       type: string
+                      nullable: true
+                      description: The bill's catch line
                     patron:
                       type: object
                       properties:
                         name:
                           type: string
+                          nullable: true
+                          description: e.g., "Del. Jeion Ward (D-Hampton)"
                         id:
                           type: string
+                          nullable: true
+                          description: The patron's shortname (see /legislator/{shortname}.json)
         '400':
           description: Invalid year
           content:
@@ -257,6 +269,12 @@ paths:
     get:
       tags: [Bills]
       summary: Get bill details
+      description: |
+        Returns everything about a single bill: its text, patrons, history, tags, news coverage, and
+        video, and the bills like it.
+
+        This describes v1.1. The v1.0 method has fewer fields, and some of them differ: its `patron` is an
+        object, with the patron's `name` and `id`.
       parameters:
         - name: year
           in: path
@@ -267,49 +285,17 @@ paths:
         - name: billId
           in: path
           required: true
+          description: The bill's number, lowercase, without spaces or leading zeros (e.g., hb1 or sjr12)
           schema:
             type: string
-            pattern: '^[A-Za-z0-9]+$'
+            pattern: '^[hsrbj]{1,3}[0-9]{1,4}$'
       responses:
         '200':
           description: Bill found
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  number:
-                    type: string
-                  catch_line:
-                    type: string
-                  summary:
-                    type: string
-                  status:
-                    type: string
-                  outcome:
-                    type: string
-                  patron:
-                    type: object
-                    properties:
-                      name:
-                        type: string
-                      id:
-                        type: string
-                  video:
-                    type: array
-                    items:
-                      type: object
-                      properties:
-                        url:
-                          type: string
-                          format: uri
-                        screenshot:
-                          type: string
-                          format: uri
-                        time_start:
-                          type: string
-                        time_end:
-                          type: string
+                $ref: '#/components/schemas/Bill'
         '400':
           description: Invalid bill parameters
           content:
@@ -1462,6 +1448,456 @@ components:
           description: Bills on the meeting's docket that it took no recorded action on
           items:
             $ref: '#/components/schemas/DayBill'
+    Bill:
+      type: object
+      description: >
+        A bill or resolution. Fields that aren't listed as required are left out when there's nothing to
+        put in them.
+      required:
+        - id
+        - number
+        - year
+        - session_id
+        - session_lis_id
+        - chamber
+        - type
+        - url
+        - catch_line
+        - summary
+        - summary_hash
+        - notes
+        - full_text
+        - word_count
+        - version
+        - date_introduced
+        - status
+        - status_detail
+        - status_detail_date
+        - outcome
+        - incorporated_into
+        - committee
+        - committee_shortname
+        - committee_chamber
+        - chief_patron_id
+        - patron
+        - patron_shortname
+        - patron_name_formatted
+        - patron_suffix
+        - patron_party
+        - patron_chamber
+        - patron_district
+        - patron_place
+        - patron_address
+        - patron_started
+        - copatron_count
+        - related
+        - video
+      properties:
+        id:
+          type: integer
+          description: Richmond Sunlight's ID for the bill
+        number:
+          type: string
+          description: The bill's number, lowercase (e.g., hb1)
+        year:
+          type: string
+          description: The year of the bill's session
+          example: "2024"
+        session_id:
+          type: integer
+          description: Richmond Sunlight's ID for the session
+        session_lis_id:
+          type: string
+          nullable: true
+          description: The Legislative Information System's ID for the session
+          example: "241"
+        chamber:
+          type: string
+          enum: [house, senate]
+          description: The chamber where the bill was introduced
+        type:
+          type: string
+          enum: [bill, resolution]
+        url:
+          type: string
+          format: uri
+          description: The bill's page on Richmond Sunlight
+        catch_line:
+          type: string
+          nullable: true
+          description: The bill's title, in brief
+        summary:
+          type: string
+          nullable: true
+          description: The official summary of the bill, as HTML
+        summary_hash:
+          type: string
+          nullable: true
+          description: A hash of the summary, which is the same for bills with identical summaries
+        notes:
+          type: string
+          nullable: true
+          description: Richmond Sunlight's notes about the bill, as HTML
+        full_text:
+          type: string
+          nullable: true
+          description: >
+            The text of the bill, as HTML. Within it, what the bill would add to the law is in `<ins>`
+            (or, in most bills from before 2013, `<i>`), and what it would remove is in `<s>`.
+        word_count:
+          type: integer
+          description: How many words are in full_text, or 0 if there's no text
+        version:
+          type: string
+          nullable: true
+          description: >
+            The number of the latest version of the bill's text (e.g., HB1ER, or CHAP0309 once it's law).
+            Its letters may be uppercase or lowercase.
+        date_introduced:
+          type: string
+          format: date
+          nullable: true
+        status:
+          type: string
+          nullable: true
+          description: The bill's current status
+          example: failed committee
+        status_detail:
+          type: string
+          nullable: true
+          description: The latest translation in the bill's status_history
+        status_detail_date:
+          type: string
+          nullable: true
+          description: The date of status_detail, as MM/DD/YYYY
+          example: 03/28/2024
+        outcome:
+          type: string
+          nullable: true
+          enum: [passed, failed, null]
+          description: Null until the bill passes or fails
+        incorporated_into:
+          type: string
+          nullable: true
+          description: The number of the bill that this one was incorporated into, if it was
+        committee:
+          type: string
+          nullable: true
+          description: The name of the last committee that the bill was in
+        committee_shortname:
+          type: string
+          nullable: true
+        committee_chamber:
+          type: string
+          nullable: true
+          enum: [house, senate, null]
+        chief_patron_id:
+          type: integer
+          description: Richmond Sunlight's ID for the chief patron
+        patron:
+          type: string
+          nullable: true
+          description: >
+            The chief patron's name, last name first. (Their party, chamber, district, and offices are those
+            of the term they were serving when the bill was introduced.)
+          example: Ward, Jeion
+        patron_shortname:
+          type: string
+          nullable: true
+          description: The chief patron's shortname (see /legislator/{shortname}.json)
+        patron_name_formatted:
+          type: string
+          nullable: true
+          example: Del. Jeion Ward (D-Hampton)
+        patron_prefix:
+          type: string
+          enum: [Del., Sen.]
+        patron_suffix:
+          type: string
+          example: (D-Hampton)
+        patron_party:
+          type: string
+          nullable: true
+          enum: [D, R, I, null]
+        patron_chamber:
+          type: string
+          nullable: true
+          enum: [house, senate, null]
+        patron_district:
+          type: integer
+          nullable: true
+          description: The number of the chief patron's district
+        patron_place:
+          type: string
+          nullable: true
+          description: Where the chief patron's district office is
+        patron_address:
+          type: string
+          nullable: true
+          description: The address of the chief patron's district office
+        patron_started:
+          type: string
+          nullable: true
+          description: The year when the chief patron's service in that chamber began
+          example: "2004"
+        copatron_count:
+          type: integer
+          nullable: true
+        copatron:
+          type: array
+          description: The bill's copatrons
+          items:
+            type: object
+            properties:
+              shortname:
+                type: string
+                nullable: true
+                description: The copatron's shortname (see /legislator/{shortname}.json)
+              name_formatted:
+                type: string
+                nullable: true
+                example: Del. Cia Price (D-Newport News)
+              partisanship:
+                type: integer
+                nullable: true
+                minimum: 0
+                maximum: 100
+                description: From 0 (the most Democratic) to 100 (the most Republican)
+        tags:
+          type: object
+          description: The bill's tags, by their IDs
+          additionalProperties:
+            type: string
+          example:
+            "125300": education
+            "125301": civics
+        status_history:
+          type: array
+          description: Everything that has happened to the bill, latest first
+          items:
+            type: object
+            properties:
+              status:
+                type: string
+                description: What happened, in the Legislative Information System's words
+                example: House sustained Governor's veto
+              translation:
+                type: string
+                nullable: true
+                description: What that means for the bill's status, if anything
+                example: vetoed by governor
+              date:
+                type: string
+                nullable: true
+                description: The date, as MM/DD/YYYY
+                example: 04/17/2024
+              date_raw:
+                type: string
+                format: date
+                nullable: true
+                description: The same date, as YYYY-MM-DD
+              lis_vote_id:
+                type: string
+                nullable: true
+                description: The ID of the vote, if there was one (see /vote/{year}/{lisId}.json)
+              vote_count:
+                type: integer
+                nullable: true
+                description: How many votes were cast, if the vote has been recorded
+        text:
+          type: array
+          description: The versions of the bill's text, oldest first
+          items:
+            type: object
+            required: [date, number]
+            properties:
+              date:
+                type: string
+                format: date
+              number:
+                type: string
+                description: The version's number, as in the bill's version
+              pdf_url:
+                type: string
+                format: uri
+                description: The version's PDF, left out if there isn't one
+        changes:
+          type: array
+          description: >
+            Each addition to and deletion from the law that a bill amending it would make. These are found
+            within full_text by a program, so they're approximate. For most bills from before 2013, only the
+            deletions are included. A bill that only adds new sections to the law has none.
+          items:
+            type: object
+            properties:
+              type:
+                type: string
+                enum: [insert, delete]
+              text:
+                type: string
+                description: The words added or deleted
+              preceded_by:
+                type: string
+                description: The current law before the change, up to 50 characters
+              followed_by:
+                type: string
+                description: The current law after the change, up to 50 characters
+              original:
+                type: string
+                description: The passage as it is now
+              new:
+                type: string
+                description: The passage with this change
+              diff:
+                type: string
+                description: The passage with the change marked, in `<ins>` or `<s>`
+              position:
+                type: integer
+                description: About how many characters into the current law the change is
+        narrative:
+          type: string
+          description: An account of the bill's progress, written by a language model, as HTML
+        places:
+          type: array
+          description: Places that the bill names
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+                example: Henrico County
+              latitude:
+                type: number
+              longitude:
+                type: number
+        duplicates:
+          type: array
+          description: Bills with the same summary as this one, from any session
+          items:
+            type: object
+            properties:
+              number:
+                type: string
+              chamber:
+                type: string
+                enum: [house, senate]
+              catch_line:
+                type: string
+                nullable: true
+              status:
+                type: string
+                nullable: true
+              patron:
+                type: string
+                nullable: true
+                description: The chief patron's name, last name first
+              year:
+                type: integer
+                description: The year of the bill's session
+              date_introduced:
+                type: string
+                format: date
+                nullable: true
+        related:
+          type: array
+          nullable: true
+          description: >
+            Up to five related bills, or null if there aren't any. Each has either a reason or, in sessions
+            that related bills haven't been chosen for, a count.
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+              number:
+                type: string
+              catch_line:
+                type: string
+                nullable: true
+              date_introduced:
+                type: string
+                nullable: true
+                description: The date, written out
+                example: January 09, 2024
+              name:
+                type: string
+                nullable: true
+                description: The name of the last committee that the related bill was in
+              year:
+                type: integer
+                description: The year of the related bill's session
+              status:
+                type: string
+                nullable: true
+                description: The latest translation in the related bill's status history
+              reason:
+                type: string
+                description: Why the bill is related
+                example: "Shares tags: tenant and landlord"
+              count:
+                type: integer
+                description: How many tags the two bills share
+        news:
+          type: array
+          description: News articles about the bill, latest first
+          items:
+            type: object
+            properties:
+              publication:
+                type: string
+              title:
+                type: string
+                description: The article's headline, which may contain HTML
+              url:
+                type: string
+              date:
+                type: string
+                format: date
+              image:
+                type: string
+                nullable: true
+                description: The URL of the article's picture
+              description:
+                type: string
+                nullable: true
+        video:
+          description: Clips of video of the bill being discussed, oldest first, or false if there aren't any
+          oneOf:
+            - type: array
+              items:
+                type: object
+                properties:
+                  file_id:
+                    type: string
+                    description: Richmond Sunlight's ID for the video
+                  path:
+                    type: string
+                    nullable: true
+                    description: The video file itself, which may move
+                  date:
+                    type: string
+                    format: date
+                    description: The date of the video
+                  chamber:
+                    type: string
+                    nullable: true
+                    enum: [house, senate, null]
+                  screenshot:
+                    type: string
+                    description: >
+                      The URL of a picture of the clip. For some older videos, it's only a file's name
+                      (e.g., 00000416.jpg) or an empty string.
+                  start:
+                    type: integer
+                    description: Where the clip starts, in seconds from the start of the video
+                  end:
+                    type: integer
+                    description: Where the clip ends, in seconds from the start of the video
+                  duration:
+                    type: integer
+                    description: In seconds
+            - type: boolean
+              enum: [false]
     BillSummary:
       type: object
       properties:
