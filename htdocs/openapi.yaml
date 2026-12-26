@@ -1542,15 +1542,17 @@ components:
           type: string
           nullable: true
           description: >
-            The text of the bill, as HTML. Within it, what the bill would add to the law is in `<ins>`,
-            and what it would remove is in `<s>`.
+            The text of the bill, as HTML. Within it, what the bill would add to the law is in `<ins>`
+            (or, in most bills from before 2013, `<i>`), and what it would remove is in `<s>`.
         word_count:
           type: integer
           description: How many words are in full_text, or 0 if there's no text
         version:
           type: string
           nullable: true
-          description: The number of the latest version of the bill's text (e.g., HB1ER)
+          description: >
+            The number of the latest version of the bill's text (e.g., HB1ER, or CHAP0309 once it's law).
+            Its letters may be uppercase or lowercase.
         date_introduced:
           type: string
           format: date
@@ -1714,7 +1716,7 @@ components:
                 format: date
               number:
                 type: string
-                description: The version's number (e.g., HB1ER)
+                description: The version's number, as in the bill's version
               pdf_url:
                 type: string
                 format: uri
@@ -1723,7 +1725,8 @@ components:
           type: array
           description: >
             Each addition to and deletion from the law that a bill amending it would make. These are found
-            within full_text by a program, so they're approximate.
+            within full_text by a program, so they're approximate. For most bills from before 2013, only the
+            deletions are included. A bill that only adds new sections to the law has none.
           items:
             type: object
             properties:
@@ -1769,7 +1772,7 @@ components:
                 type: number
         duplicates:
           type: array
-          description: Bills with the same summary as this one
+          description: Bills with the same summary as this one, from any session
           items:
             type: object
             properties:
@@ -1881,7 +1884,9 @@ components:
                     enum: [house, senate, null]
                   screenshot:
                     type: string
-                    description: The URL of a picture of the clip, or an empty string if there isn't one
+                    description: >
+                      The URL of a picture of the clip. For some older videos, it's only a file's name
+                      (e.g., 00000416.jpg) or an empty string.
                   start:
                     type: integer
                     description: Where the clip starts, in seconds from the start of the video
