@@ -52,6 +52,9 @@ jobs:
   deploy:
     runs-on: ubuntu-24.04
     needs: build # Don't deploy unless the build succeeds
+    # Pull requests are only built. Deploying one would put unmerged code in production (or, from a
+    # fork, fail, since GitHub doesn't give forks the secrets).
+    if: github.event_name != 'pull_request'
     steps:
     - name: Get the built code
       uses: actions/download-artifact@v8
