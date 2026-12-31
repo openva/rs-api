@@ -48,6 +48,10 @@ check "/bill/2025/hb41.json" ".text[0].number" '"HB41"'
 check "/bill/2025/hb41.json" "any(.status_history[].translation; contains(\"failed committee\"))" 'true'
 check "/bill/2025/hb41.json" "any(.tags[]?; . == \"high school\")" 'true'
 check "/bill/2025/hb41.json" ".full_text | contains(\"develop the skills\")" 'true'
+check "/bill/2025/hb41.json" ".narrative | startswith(\"<p>\")" 'true'
+check "/bill/2025/hb41.json" ".news | length" '5'
+check "/bill/2025/hb41.json" ".changes | length > 0" 'true'
+check "/bill/2025/sb738.json" ".video | length > 0" 'true'
 
 # Legislator endpoint tests (single legislator)
 check "/legislator/rcdeeds.json" ".name_formatted" '"Sen. Creigh Deeds (D-Charlottesville)"'
