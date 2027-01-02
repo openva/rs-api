@@ -59,6 +59,10 @@ check "/legislator/rcdeeds.json" ".shortname" '"rcdeeds"'
 check "/legislator/rcdeeds.json" ".chamber" '"senate"'
 check "/legislator/rcdeeds.json" ".district" '"11"'
 check "/legislator/rcdeeds.json" ".email" '"senatordeeds@senate.virginia.gov"'
+check "/legislator/aqaskew.json" "[.id, .rs_id] | join(\" \")" '"aqaskew 457"'
+check "/legislator/aqaskew.json" ".bills[0] | [.number, .year] | join(\" \")" '"hb171 2026"'
+check "/legislator/aqaskew.json" ".committees | length > 0" 'true'
+check "/legislator/awgraves.json" ".activity | length > 0" 'true'
 
 # Bills list endpoint tests
 check "/bills/2025.json" "type" '"array"'
@@ -311,8 +315,14 @@ check_status "/bill/2025/invalid.json" 400
 check_status "/bill/2025/xx999.json" 400
 check_status "/bill/9999/hb1.json" 404
 
-# Invalid legislator should return 404
-check_404 "/legislator/nonexistent.json"
+# A legislator who doesn't exist, and a shortname that couldn't be anybody's, should both return 404,
+# each with its own message
+check_status "/legislator/nonexistent.json" 404 "Legislator not found"
+check_status "/legislator/ab.json" 404 "Invalid legislator ID"
+check_status "/legislator/this-shortname-is-far-too-long-to-be-real.json" 404 "Invalid legislator ID"
+# Apache doesn't send a shortname with other characters to PHP
+check_404 "/legislator/AQASKEW.json"
+check_404 "/legislator/not_valid.json"
 # Invalid legislator year should return 400
 check_status "/legislators.json?year=20ab" 400
 
