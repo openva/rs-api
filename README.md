@@ -3,7 +3,7 @@
 Public API for accessing Virginia legislative data including bills, legislators, and votes.
 
 ## Purpose
-This is the API for [Richmond Sunlight](https://www.richmondsunlight.com/), used both by third parties and by [the site itself](/openva/richmondsunlight.com/). Only the bill and legislator pages consume the API, although those two pages comprise the great majority of the site traffic.
+This is the API for [Richmond Sunlight](https://www.richmondsunlight.com/), used both by third parties and by [the site itself](/openva/richmondsunlight.com/). The site’s pages for days, videos, and lists of legislators, among others, get their data from it. Its bill and legislator pages don’t request theirs from the API: they call the same methods that it does (`Bill2::record()` and `Legislator::record()`).
 
 ## Documentation
 
